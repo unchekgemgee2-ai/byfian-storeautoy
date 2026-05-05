@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ByFian Store | Luxury Edition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+        
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: radial-gradient(circle at top right, #1e293b, #0f172a); 
+            color: #f8fafc; 
+            min-height: 100vh;
+            overflow-x: hidden; 
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .premium-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.25rem;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .premium-card:active {
+            transform: scale(0.97);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-glow {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+            border: none;
+        }
+
+        .input-dark {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-dark:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+        }
+
+        #fake-notif { 
+            position: fixed; bottom: 30px; left: -350px; 
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 12px 18px; border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5); 
+            display: flex; align-items: center; gap: 12px; z-index: 2000; 
+            transition: 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        #fake-notif.show { left: 15px; }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .floating { animation: float 3s ease-in-out infinite; }
+
+        .hidden { display: none; }
+        .animate-fade { animation: fadeIn 0.5s ease forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="pb-28">
+
+    <div id="fake-notif">
+        <div class="w-10 h-10 rounded-full btn-glow text-white flex items-center justify-center text-sm shadow-inner"><i class="fas fa-shopping-bag"></i></div>
+        <div>
+            <p id="notif-user" class="text-[11px] font-black text-white leading-none">User</p>
+            <p id="notif-item" class="text-[9px] text-blue-400 font-bold mt-1 uppercase tracking-tighter">Berhasil Membeli Paket</p>
+        </div>
+    </div>
+
+    <div id="registerScreen" class="fixed inset-0 z-[110] bg-[#0f172a] flex items-center justify-center px-6">
+        <div class="w-full max-w-sm space-y-6 text-center">
+            <div class="floating inline-block p-5 btn-glow rounded-3xl shadow-xl mb-2 text-white"><i class="fas fa-rocket text-3xl"></i></div>
+            <h1 class="text-2xl font-black italic uppercase text-white tracking-tighter">JOIN <span class="text-blue-500">FIAN STORE</span></h1>
+            <div class="space-y-3">
+                <input type="text" id="regName" placeholder="Nama Lengkap" class="w-full p-4 rounded-2xl input-dark">
+                <input type="number" id="regPhone" placeholder="Nomor WhatsApp" class="w-full p-4 rounded-2xl input-dark">
+                <input type="password" id="regPass" placeholder="Password" class="w-full p-4 rounded-2xl input-dark">
+            </div>
+            <button onclick="handleRegister()" class="w-full btn-glow text-white py-4 rounded-2xl font-black uppercase active:scale-95 transition-all">Daftar Sekarang</button>
+            <p class="text-[10px] font-bold text-slate-400">Sudah punya akun? <span onclick="showLogin()" class="text-blue-500 underline cursor-pointer">Login</span></p>
+        </div>
+    </div>
+
+    <div id="authScreen" class="fixed inset-0 z-[100] bg-[#0f172a] hidden flex items-center justify-center px-6">
+        <div class="w-full max-w-sm text-center">
+            <h1 class="text-2xl font-black italic uppercase text-white mb-8 tracking-tighter">WELCOME <span class="text-blue-500 text-3xl">BACK</span></h1>
+            <div class="space-y-3">
+                <input type="number" id="loginPhone" placeholder="Nomor WA" class="w-full p-4 rounded-2xl input-dark text-center">
+                <input type="password" id="loginPass" placeholder="Password" class="w-full p-4 rounded-2xl input-dark text-center">
+            </div>
+            <button onclick="handleLogin()" class="w-full btn-glow text-white py-4 rounded-2xl font-black uppercase mt-8 active:scale-95 transition-all">Masuk Dashboard</button>
+        </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+        <nav class="sticky top-0 z-50 bg-[#0f172a]/80 backdrop-blur-xl border-b border-white/10 px-6 py-4 flex justify-between items-center">
+            <span class="font-black italic uppercase text-[14px] tracking-tighter">BYFIAN <span class="text-blue-500">STORE</span></span>
+            <button onclick="logout()" class="text-red-400 font-black text-[10px] bg-red-400/10 px-4 py-2 rounded-xl uppercase">Logout</button>
+        </nav>
+
+        <div class="max-w-md mx-auto px-5 mt-8 space-y-8">
+            <div class="btn-glow p-8 rounded-[2.5rem] text-white shadow-2xl relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-[10px] font-bold opacity-60 uppercase tracking-[0.3em]">Authorized Member</p>
+                    <h2 id="userNameDisplay" class="text-3xl font-black uppercase italic tracking-tighter mt-1">USER</h2>
+                    <div class="flex items-center gap-2 mt-4 bg-black/20 w-max px-3 py-1 rounded-full">
+                        <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+                        <p class="text-[9px] font-bold uppercase tracking-widest">Sistem Aktif 24/7</p>
+                    </div>
+                </div>
+                <i class="fas fa-crown absolute -right-6 -bottom-6 text-[10rem] opacity-10 rotate-12"></i>
+            </div>
+
+            <div class="glass-card p-6 border-white/5">
+                <div onclick="copyNumber()" class="mb-5 bg-white/5 p-4 rounded-2xl text-center border border-white/10 cursor-pointer active:scale-95 transition-all group">
+                    <p class="text-[18px] font-black tracking-[0.2em] group-hover:text-blue-400 transition-colors">0895393598810</p>
+                    <p class="text-[8px] font-bold text-slate-500 uppercase tracking-widest mt-1">Klik Salin DANA / GOPAY FIAN</p>
+                </div>
+                <div class="relative group">
+                    <img src="https://i.ibb.co.com/3wC1Zpm/qris.jpg" class="w-48 mx-auto rounded-3xl shadow-2xl border border-white/10 p-2 transition-transform group-hover:scale-105" onclick="zoomQR()">
+                    <div class="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                        <i class="fas fa-search-plus text-white text-3xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-8 pb-32">
+                
+                <div>
+                    <div class="flex items-center gap-2 mb-4 px-1">
+                        <i class="fas fa-server text-blue-500"></i>
+                        <p class="text-[11px] font-black text-white uppercase italic tracking-widest">VPS PREMIUM SERIES</p>
+                    </div>
+                    <div id="vpsList" class="space-y-3"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 mb-4 px-1">
+                        <i class="fas fa-shield-halved text-blue-500"></i>
+                        <p class="text-[11px] font-black text-white uppercase italic tracking-widest">RANK JABATAN STORE</p>
+                    </div>
+                    <div id="jabatanList" class="space-y-3"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center gap-2 mb-4 px-1">
+                        <i class="fas fa-microchip text-slate-400"></i>
+                        <p class="text-[11px] font-black text-slate-400 uppercase italic tracking-widest">GB PANEL CLOUD</p>
+                    </div>
+                    <div id="panelList" class="space-y-3"></div>
+                </div>
+
+                <div class="pt-4 border-t border-white/5">
+                    <p class="text-[10px] font-black text-slate-500 uppercase mb-4 px-1 tracking-[0.2em] flex justify-between items-center">
+                        <span>LIVE TRANSAKSI</span>
+                        <span class="flex items-center gap-1 text-green-500">
+                            <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-ping"></span> ONLINE
+                        </span>
+                    </p>
+                    <div id="historyContainer" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://wa.me/628219711269" class="fixed bottom-8 right-6 w-16 h-16 btn-glow rounded-full shadow-2xl flex items-center justify-center text-white z-[1000] animate-bounce">
+        <i class="fab fa-whatsapp text-4xl"></i>
+    </a>
+
+    <script>
+        const NO_ORDER = "6285199067415"; 
+        
+        // DATA MENU LENGKAP
+        const vpsItems = [
+            { n: "RAM 2 CORE 2", p: "15.000" }, { n: "RAM 4 CORE 2", p: "20.000" }, { n: "RAM 8 CORE 4", p: "25.000" }
+        ];
+
+        const jabatanItems = [
+            { n: "MANAGER SVIP", p: "15.000" }, { n: "MANAGER VIP", p: "13.400" },
+            { n: "KEPEMILIKAN", p: "12.300" }, { n: "VIP MEMBER", p: "11.000" },
+            { n: "ASISTEN", p: "10.100" }, { n: "DEVELOPER", p: "9.200" },
+            { n: "CEO", p: "8.100" }, { n: "TANGAN KANAN", p: "7.100" },
+            { n: "OWNER", p: "6.400" }, { n: "ADMIN PANEL", p: "4.000" },
+            { n: "PARTNER", p: "3.100" }, { n: "RESELLER", p: "2.100" },
+            { n: "PREMIUM", p: "1.100" }
+        ];
+
+        const gbItems = [
+            { n: "PANEL 1 GB", p: "1.000" }, { n: "PANEL 2 GB", p: "2.000" }, { n: "PANEL 3 GB", p: "3.000" },
+            { n: "PANEL 4 GB", p: "4.000" }, { n: "PANEL 5 GB", p: "5.000" }, { n: "PANEL 6 GB", p: "6.000" },
+            { n: "PANEL 7 GB", p: "7.000" }, { n: "PANEL 8 GB", p: "8.000" }, { n: "PANEL 9 GB", p: "9.000" },
+            { n: "PANEL 10 GB", p: "10.000" }
+        ];
+
+        const buyers = ["Bagas Pratama", "Rizky Ramadhan", "Haikal Store", "Fauzan GT", "Genta X", "Adit", "Arif", "Yusuf"];
+
+        window.onload = () => { checkAuth(); };
+
+        function render() {
+            document.getElementById('vpsList').innerHTML = vpsItems.map(i => card(i.n, i.p, 'VPS')).join('');
+            document.getElementById('jabatanList').innerHTML = jabatanItems.map(i => card(i.n, i.p, 'JABATAN')).join('');
+            document.getElementById('panelList').innerHTML = gbItems.map(i => card(i.n, i.p, 'GB')).join('');
+        }
+
+        function card(n, p, type) {
+            return `<div class="premium-card p-5 flex justify-between items-center animate-fade">
+                <div>
+                    <p class="font-black text-[12px] uppercase text-white tracking-wide">${n}</p>
+                    <p class="text-[10px] font-bold text-blue-400 mt-0.5 italic">Rp ${p}</p>
+                </div>
+                <button onclick="buy('${n}','${p}', '${type}')" class="btn-glow text-white text-[9px] font-black px-6 py-2.5 rounded-xl uppercase tracking-tighter shadow-lg">Beli</button>
+            </div>`;
+        }
+
+        function buy(item, price, type) {
+            const u = JSON.parse(localStorage.getItem('activeSession'));
+            const jam = new Date().getHours();
+            let salam = jam < 11 ? "Pagi" : jam < 15 ? "Siang" : jam < 18 ? "Sore" : "Malam";
+            let teks = (type === 'VPS') ? "Order VPS High Speed" : (type === 'JABATAN') ? "Upgrade Rank Jabatan" : "Beli Paket GB Cloud";
+            
+            const msg = `Halo Admin FIAN, Selamat ${salam}!\n\nSaya *${u.name}* ingin ${teks}:\n🚀 *PRODUK:* ${item}\n💰 *HARGA:* Rp ${price}\n\n*BUKTI PEMBAYARAN SUDAH SAYA SIAPKAN, MOHON PROSES!*`;
+            window.location.href = `https://wa.me/${NO_ORDER}?text=${encodeURIComponent(msg)}`;
+        }
+
+        function startFakeNotif() {
+            function show() {
+                const name = buyers[Math.floor(Math.random() * buyers.length)];
+                const all = [...vpsItems, ...jabatanItems, ...gbItems];
+                const item = all[Math.floor(Math.random() * all.length)].n;
+                document.getElementById('notif-user').innerText = name;
+                document.getElementById('notif-item').innerText = "Purchased " + item;
+                const el = document.getElementById('fake-notif');
+                el.classList.add('show');
+                setTimeout(() => el.classList.remove('show'), 4000);
+                setTimeout(show, Math.floor(Math.random() * 10000) + 10000);
+            }
+            show();
+        }
+
+        function initHistory() {
+            const container = document.getElementById('historyContainer');
+            function addRow() {
+                const name = buyers[Math.floor(Math.random() * buyers.length)];
+                const item = [...vpsItems, ...jabatanItems, ...gbItems][Math.floor(Math.random() * 15)].n;
+                const row = document.createElement('div');
+                row.className = "premium-card p-4 flex justify-between items-center animate-fade mb-3";
+                row.innerHTML = `<div class="flex items-center gap-4">
+                    <div class="w-10 h-10 bg-blue-500/10 text-blue-400 rounded-full flex items-center justify-center text-[12px] font-black border border-blue-500/20">${name[0]}</div>
+                    <div><p class="text-[11px] font-black text-white">${name}</p><p class="text-[8px] text-blue-400 font-bold uppercase tracking-widest">${item} • SUCCESS</p></div>
+                </div><span class="text-[8px] font-black bg-green-500/10 text-green-400 px-3 py-1 rounded-full border border-green-500/20 uppercase">Paid</span>`;
+                container.prepend(row);
+                if(container.children.length > 5) container.lastChild.remove();
+            }
+            for(let i=0; i<3; i++) addRow();
+            setInterval(addRow, 60000);
+        }
+
+        function handleRegister() {
+            const n = document.getElementById('regName').value, h = document.getElementById('regPhone').value, w = document.getElementById('regPass').value;
+            if(!n || !h || w.length < 5) return Swal.fire({ icon: 'error', title: 'Oops!', text: 'Data tidak lengkap atau password terlalu pendek!', background: '#1e293b', color: '#fff' });
+            localStorage.setItem('userdb_'+h, JSON.stringify({name:n, phone:h, pass:w}));
+            Swal.fire({ icon: 'success', title: 'Berhasil!', text: 'Akun Anda sudah terdaftar, silakan login.', background: '#1e293b', color: '#fff' }); showLogin();
+        }
+
+        function handleLogin() {
+            const h = document.getElementById('loginPhone').value, w = document.getElementById('loginPass').value;
+            const stored = localStorage.getItem('userdb_'+h);
+            if(stored) {
+                const u = JSON.parse(stored);
+                if(u.pass === w) {
+                    localStorage.setItem('isLogged', 'true'); localStorage.setItem('activeSession', JSON.stringify(u));
+                    location.reload();
+                } else { Swal.fire({ icon: 'error', title: 'Gagal!', text: 'Password salah!', background: '#1e293b', color: '#fff' }); }
+            } else { Swal.fire({ icon: 'error', title: 'Gagal!', text: 'Nomor tidak terdaftar!', background: '#1e293b', color: '#fff' }); }
+        }
+
+        function checkAuth() {
+            const logged = localStorage.getItem('isLogged'), data = localStorage.getItem('activeSession');
+            if(logged === 'true' && data) {
+                const u = JSON.parse(data);
+                document.getElementById('registerScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                document.getElementById('userNameDisplay').innerText = u.name;
+                render(); startFakeNotif(); initHistory();
+            } else { document.getElementById('registerScreen').classList.remove('hidden'); }
+        }
+
+        function copyNumber() { navigator.clipboard.writeText("0895393598810"); Swal.fire({ icon: 'success', title: 'Tersalin!', background: '#1e293b', color: '#fff', showConfirmButton: false, timer: 1000 }); }
+        function logout() { localStorage.removeItem('isLogged'); location.reload(); }
+        function showLogin() { document.getElementById('registerScreen').classList.add('hidden'); document.getElementById('authScreen').classList.remove('hidden'); }
+        function zoomQR() { Swal.fire({ imageUrl: "https://i.ibb.co.com/3wC1Zpm/qris.jpg", background: '#0f172a', showConfirmButton: false }); }
+    </script>
+</body>
+  </html>
+  
